@@ -106,32 +106,38 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-          {categories.map((cat) => (
-            <Link
-              key={cat.category}
-              href={`/categories/${encodeURIComponent(cat.category.toLowerCase())}`}
-              className="group rounded-2xl border border-border-warm bg-white p-5 shadow-sm transition-all hover:border-brand-ring hover:shadow-md"
-            >
-              <p className="text-base font-bold text-ink group-hover:text-brand">
-                {cat.category}
-              </p>
-              <p className="mt-1 text-xs text-ink-muted">
-                {cat.count} {cat.count === 1 ? "product" : "products"}
-              </p>
-              <div className="mt-3 flex flex-wrap gap-1">
-                {cat.subCategories.slice(0, 2).map((sub) => (
-                  <span
-                    key={sub}
-                    className="rounded-md bg-surface-muted px-2 py-0.5 text-[11px] font-medium text-ink-muted"
-                  >
-                    {sub}
-                  </span>
-                ))}
-              </div>
-            </Link>
-          ))}
-        </div>
+        {categories.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-border-warm bg-white p-8 text-center text-sm text-ink-muted">
+            No categories yet. Categories appear automatically when products are added by an admin.
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            {categories.map((cat) => (
+              <Link
+                key={cat.category}
+                href={`/categories/${encodeURIComponent(cat.category.toLowerCase())}`}
+                className="group rounded-2xl border border-border-warm bg-white p-5 shadow-sm transition-all hover:border-brand-ring hover:shadow-md"
+              >
+                <p className="text-base font-bold text-ink group-hover:text-brand">
+                  {cat.category}
+                </p>
+                <p className="mt-1 text-xs text-ink-muted">
+                  {cat.count} {cat.count === 1 ? "product" : "products"}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-1">
+                  {cat.subCategories.slice(0, 2).map((sub) => (
+                    <span
+                      key={sub}
+                      className="rounded-md bg-surface-muted px-2 py-0.5 text-[11px] font-medium text-ink-muted"
+                    >
+                      {sub}
+                    </span>
+                  ))}
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Featured / Top Rated */}
@@ -139,7 +145,9 @@ export default async function HomePage() {
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-2xl font-bold text-ink">Featured Products</h2>
-            <p className="text-sm text-ink-muted">Highest-rated picks by shoppers.</p>
+            <p className="text-sm text-ink-muted">
+              Products added by our store vendors and admins.
+            </p>
           </div>
           <Link
             href="/products?sort=rating"
@@ -148,33 +156,50 @@ export default async function HomePage() {
             View all →
           </Link>
         </div>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {topRated.map((product) => (
-            <ProductCard key={product._id} product={product} />
-          ))}
-        </div>
+        {topRated.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-border-warm bg-white p-10 text-center space-y-3">
+            <p className="text-sm font-semibold text-ink">No featured products yet.</p>
+            <p className="text-xs text-ink-muted">
+              Sign in as Admin and add products from the Admin Panel to display them here.
+            </p>
+            <Link
+              href="/admin/products/new"
+              className="inline-block rounded-xl bg-brand px-5 py-2.5 text-xs font-semibold text-white hover:bg-brand-hover"
+            >
+              Add First Product
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {topRated.map((product) => (
+              <ProductCard key={product._id} product={product} />
+            ))}
+          </div>
+        )}
       </section>
 
       {/* New Arrivals */}
-      <section className="space-y-5">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-2xl font-bold text-ink">New Arrivals</h2>
-            <p className="text-sm text-ink-muted">Fresh additions to our catalog.</p>
+      {newest.length > 0 && (
+        <section className="space-y-5">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-2xl font-bold text-ink">New Arrivals</h2>
+              <p className="text-sm text-ink-muted">Fresh additions to our catalog.</p>
+            </div>
+            <Link
+              href="/products?sort=newest"
+              className="text-sm font-semibold text-brand hover:underline"
+            >
+              Explore new →
+            </Link>
           </div>
-          <Link
-            href="/products?sort=newest"
-            className="text-sm font-semibold text-brand hover:underline"
-          >
-            Explore new →
-          </Link>
-        </div>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {newest.map((product) => (
-            <ProductCard key={product._id} product={product} />
-          ))}
-        </div>
-      </section>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {newest.map((product) => (
+              <ProductCard key={product._id} product={product} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

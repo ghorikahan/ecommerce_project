@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -55,7 +55,7 @@ export function ProductForm({
           category: "",
           subCategory: "",
           brand: "",
-          imagesText: "/images/products/headphones.svg",
+          imagesText: "",
           variantsText: "Standard",
           isActive: true,
         },
@@ -257,6 +257,7 @@ export function ProductForm({
         <input
           id="prod-images"
           type="text"
+          placeholder="https://images.unsplash.com/..."
           aria-describedby={errors.imagesText ? "prod-images-error" : undefined}
           {...register("imagesText")}
           className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none"

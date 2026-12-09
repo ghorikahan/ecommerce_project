@@ -1,3 +1,4 @@
+import dns from "node:dns";
 import mongoose from "mongoose";
 
 interface MongooseCache {
@@ -26,6 +27,14 @@ export async function connectToDatabase(): Promise<typeof mongoose> {
     throw new Error("MONGODB_URI is not defined in environment variables.");
   }
 
+  // On some Windows setups Node's c-ares defaults to 127.0.0.1, which breaks mongodb+srv:// SRV lookups.
+  if (
+    uri.startsWith("mongodb+srv://") &&
+    dns.getServers().every((server) => server === "127.0.0.1" || server === "::1")
+  ) {
+    dns.setServers(["8.8.8.8", "1.1.1.1"]);
+  }
+
   if (cached.conn) {
     return cached.conn;
   }
@@ -34,7 +43,7 @@ export async function connectToDatabase(): Promise<typeof mongoose> {
     cached.promise = mongoose
       .connect(uri, {
         bufferCommands: false,
-        serverSelectionTimeoutMS: 5000,
+        serverSelectionTimeoutMS: 8000,
       })
       .then((mongooseInstance) => mongooseInstance);
   }

@@ -1,7 +1,6 @@
 "use server";
 
 import { AuthError } from "next-auth";
-import { redirect } from "next/navigation";
 import { z } from "zod";
 import { signIn, signOut } from "@/auth";
 import { loginSchema, registerSchema } from "@/lib/validations/auth.schema";
@@ -10,9 +9,9 @@ import { ServiceError } from "@/lib/services/errors";
 import type { ActionResult } from "@/types";
 
 export async function loginAction(
-  _prevState: ActionResult | undefined,
+  _prevState: ActionResult<{ redirectTo: string }> | undefined,
   formData: FormData
-): Promise<ActionResult> {
+): Promise<ActionResult<{ redirectTo: string }>> {
   const raw = {
     email: String(formData.get("email") ?? ""),
     password: String(formData.get("password") ?? ""),
@@ -29,14 +28,17 @@ export async function loginAction(
     };
   }
 
-  let signedIn = false;
   try {
     await signIn("credentials", {
       email: parsed.data.email,
       password: parsed.data.password,
       redirect: false,
     });
-    signedIn = true;
+    return {
+      success: true,
+      message: "Signed in successfully.",
+      data: { redirectTo: safeRedirect },
+    };
   } catch (error) {
     if (error instanceof AuthError) {
       return {
@@ -49,18 +51,12 @@ export async function loginAction(
       message: "Unable to sign in right now. Please try again.",
     };
   }
-
-  if (signedIn) {
-    redirect(safeRedirect);
-  }
-
-  return { success: false, message: "Login failed." };
 }
 
 export async function registerAction(
-  _prevState: ActionResult | undefined,
+  _prevState: ActionResult<{ redirectTo: string }> | undefined,
   formData: FormData
-): Promise<ActionResult> {
+): Promise<ActionResult<{ redirectTo: string }>> {
   const raw = {
     name: String(formData.get("name") ?? ""),
     email: String(formData.get("email") ?? ""),
@@ -79,7 +75,6 @@ export async function registerAction(
     };
   }
 
-  let registered = false;
   try {
     await registerUser({
       name: parsed.data.name,
@@ -92,7 +87,12 @@ export async function registerAction(
       password: parsed.data.password,
       redirect: false,
     });
-    registered = true;
+
+    return {
+      success: true,
+      message: "Account created successfully.",
+      data: { redirectTo: safeRedirect },
+    };
   } catch (error) {
     if (error instanceof ServiceError) {
       return { success: false, message: error.message };
@@ -102,12 +102,6 @@ export async function registerAction(
       message: "Could not complete registration. Please try again.",
     };
   }
-
-  if (registered) {
-    redirect(safeRedirect);
-  }
-
-  return { success: false, message: "Registration failed." };
 }
 
 export async function googleSignInAction(callbackUrl = "/") {

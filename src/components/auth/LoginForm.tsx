@@ -1,12 +1,26 @@
 ﻿"use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
+import { useActionState, useEffect, useState } from "react";
 import { googleSignInAction, loginAction } from "@/actions/auth.actions";
 
 export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
+  const router = useRouter();
+  const { update } = useSession();
   const [state, formAction, isPending] = useActionState(loginAction, undefined);
   const [email, setEmail] = useState("");
+
+  useEffect(() => {
+    if (state?.success && state.data?.redirectTo) {
+      const target = state.data.redirectTo;
+      void update().then(() => {
+        router.push(target);
+        router.refresh();
+      });
+    }
+  }, [state, router, update]);
 
   return (
     <div className="w-full max-w-md rounded-3xl border border-border-warm bg-white p-8 shadow-sm space-y-6">

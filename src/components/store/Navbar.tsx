@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
 import {
   Heart,
   LogOut,
@@ -18,7 +18,6 @@ import {
 import { useState } from "react";
 import { useCartStore } from "@/lib/stores/cart.store";
 import { useWishlistStore } from "@/lib/stores/wishlist.store";
-import { logoutAction } from "@/actions/auth.actions";
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
@@ -60,12 +59,15 @@ export function Navbar() {
   };
 
   const handleLogout = async () => {
+    setUserMenuOpen(false);
+    setMobileOpen(false);
+    await signOut({ redirect: false });
     useCartStore.getState().clearCart();
     useCartStore.getState().setSyncedUserId(null);
     useWishlistStore.getState().clearWishlist();
     useWishlistStore.getState().setSyncedUserId(null);
-    setUserMenuOpen(false);
-    await logoutAction();
+    router.push("/");
+    router.refresh();
   };
 
   return (

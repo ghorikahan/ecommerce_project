@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   LogOut,
@@ -11,7 +11,7 @@ import {
   Store,
   Users,
 } from "lucide-react";
-import { logoutAction } from "@/actions/auth.actions";
+import { signOut } from "next-auth/react";
 import { useCartStore } from "@/lib/stores/cart.store";
 import { useWishlistStore } from "@/lib/stores/wishlist.store";
 
@@ -31,6 +31,7 @@ export function AdminSidebar({
   adminEmail: string;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
 
   const isActive = (href: string) => {
     if (href === "/admin") return pathname === "/admin";
@@ -38,11 +39,13 @@ export function AdminSidebar({
   };
 
   const handleLogout = async () => {
+    await signOut({ redirect: false });
     useCartStore.getState().clearCart();
     useCartStore.getState().setSyncedUserId(null);
     useWishlistStore.getState().clearWishlist();
     useWishlistStore.getState().setSyncedUserId(null);
-    await logoutAction();
+    router.push("/");
+    router.refresh();
   };
 
   return (

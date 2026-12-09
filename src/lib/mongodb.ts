@@ -21,19 +21,24 @@ export function isDatabaseConfigured(): boolean {
   return Boolean(process.env.MONGODB_URI && process.env.MONGODB_URI.trim().length > 0);
 }
 
+function ensurePublicDnsForSrv(uri: string, force = false) {
+  if (!uri.startsWith("mongodb+srv://")) return;
+  const currentServers = dns.getServers();
+  const isLoopbackOnly = currentServers.every(
+    (server) => server === "127.0.0.1" || server === "::1" || server === "127.0.0.53"
+  );
+  if (force || isLoopbackOnly) {
+    dns.setServers(["8.8.8.8", "1.1.1.1"]);
+  }
+}
+
 export async function connectToDatabase(): Promise<typeof mongoose> {
   const uri = process.env.MONGODB_URI;
   if (!uri) {
     throw new Error("MONGODB_URI is not defined in environment variables.");
   }
 
-  // On some Windows setups Node's c-ares defaults to 127.0.0.1, which breaks mongodb+srv:// SRV lookups.
-  if (
-    uri.startsWith("mongodb+srv://") &&
-    dns.getServers().every((server) => server === "127.0.0.1" || server === "::1")
-  ) {
-    dns.setServers(["8.8.8.8", "1.1.1.1"]);
-  }
+  ensurePublicDnsForSrv(uri);
 
   if (cached.conn) {
     return cached.conn;
@@ -45,7 +50,20 @@ export async function connectToDatabase(): Promise<typeof mongoose> {
         bufferCommands: false,
         serverSelectionTimeoutMS: 8000,
       })
-      .then((mongooseInstance) => mongooseInstance);
+      .catch(async (err: unknown) => {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (
+          uri.startsWith("mongodb+srv://") &&
+          (msg.includes("querySrv") || msg.includes("ECONNREFUSED") || msg.includes("EREFUSED"))
+        ) {
+          ensurePublicDnsForSrv(uri, true);
+          return mongoose.connect(uri, {
+            bufferCommands: false,
+            serverSelectionTimeoutMS: 8000,
+          });
+        }
+        throw err;
+      });
   }
 
   try {

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -200,7 +200,7 @@ export default function CartPage() {
 
           {status !== "authenticated" && (
             <p className="text-center text-xs text-ink-muted">
-              You will be asked to sign in; your cart items will sync automatically.
+              You will be asked to log in; your cart items will sync automatically.
             </p>
           )}
         </aside>

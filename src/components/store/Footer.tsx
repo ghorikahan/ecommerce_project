@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import Image from "next/image";
 
 export function Footer() {
@@ -75,7 +75,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/login" className="hover:text-brand">
-                  Sign In
+                  Log In
                 </Link>
               </li>
             </ul>

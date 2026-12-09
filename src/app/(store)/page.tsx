@@ -29,7 +29,7 @@ export default async function HomePage() {
             Everyday Tech, Fashion &amp; Home Essentials.
           </h1>
           <p className="text-base text-stone-200 sm:text-lg">
-            Discover top-rated products at honest prices. Shop as a guest or sign in
+            Discover top-rated products at honest prices. Shop as a guest or log in
             to sync your cart, track deliveries, and share verified reviews.
           </p>
           <div className="flex flex-wrap gap-3 pt-2">
@@ -160,7 +160,7 @@ export default async function HomePage() {
           <div className="rounded-2xl border border-dashed border-border-warm bg-white p-10 text-center space-y-3">
             <p className="text-sm font-semibold text-ink">No featured products yet.</p>
             <p className="text-xs text-ink-muted">
-              Sign in as Admin and add products from the Admin Panel to display them here.
+              Log in as Admin and add products from the Admin Panel to display them here.
             </p>
             <Link
               href="/admin/products/new"

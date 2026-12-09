@@ -188,7 +188,7 @@ export function RegisterForm({ callbackUrl }: { callbackUrl: string }) {
           }`}
           className="font-semibold text-brand hover:underline"
         >
-          Sign in
+          Log in
         </Link>
       </p>
     </div>

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
@@ -45,7 +45,7 @@ export function VerifiedReviewBox({ productId }: { productId: string }) {
   if (status !== "authenticated") {
     return (
       <div className="rounded-xl border border-border-warm bg-surface-muted/60 px-4 py-3 text-sm text-ink-muted">
-        Sign in after receiving this product to leave a verified review.
+        Log in after receiving this product to leave a verified review.
       </div>
     );
   }

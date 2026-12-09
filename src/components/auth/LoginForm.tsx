@@ -50,7 +50,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
       router.push(callbackUrl);
       router.refresh();
     } catch {
-      setErrorMessage("Unable to sign in right now. Please try again.");
+      setErrorMessage("Unable to log in right now. Please try again.");
       setIsPending(false);
     }
   };
@@ -60,7 +60,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
       <div className="space-y-1 text-center">
         <h1 className="text-2xl font-extrabold text-ink">Welcome Back</h1>
         <p className="text-sm text-ink-muted">
-          Sign in to sync your cart, checkout, and track orders.
+          Log in to sync your cart, checkout, and track orders.
         </p>
       </div>
 
@@ -135,7 +135,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
           disabled={isPending}
           className="w-full rounded-xl bg-brand py-3 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
         >
-          {isPending ? "Signing in..." : "Sign In"}
+          {isPending ? "Logging in..." : "Log In"}
         </button>
       </form>
 

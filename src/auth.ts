@@ -104,6 +104,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (user) {
         token.id = user.id;
         token.role = user.role ?? "USER";
+      } else if (token.id) {
+        try {
+          await connectToDatabase();
+          const dbUser = await User.findById(token.id).select("role").lean();
+          if (dbUser?.role) {
+            token.role = dbUser.role;
+          }
+        } catch {
+          // Keep existing token role if DB check is transiently unavailable
+        }
       }
       return token;
     },

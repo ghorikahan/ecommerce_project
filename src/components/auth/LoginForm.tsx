@@ -1,26 +1,59 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
-import { useActionState, useEffect, useState } from "react";
-import { googleSignInAction, loginAction } from "@/actions/auth.actions";
+import { signIn, useSession } from "next-auth/react";
+import { useState } from "react";
+import { z } from "zod";
+import { googleSignInAction } from "@/actions/auth.actions";
+import { loginSchema } from "@/lib/validations/auth.schema";
 
 export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
   const router = useRouter();
   const { update } = useSession();
-  const [state, formAction, isPending] = useActionState(loginAction, undefined);
-  const [email, setEmail] = useState("");
 
-  useEffect(() => {
-    if (state?.success && state.data?.redirectTo) {
-      const target = state.data.redirectTo;
-      void update().then(() => {
-        router.push(target);
-        router.refresh();
-      });
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isPending, setIsPending] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[] | undefined>>(
+    {}
+  );
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMessage(null);
+    setFieldErrors({});
+
+    const parsed = loginSchema.safeParse({ email, password });
+    if (!parsed.success) {
+      setErrorMessage("Please fix the validation errors below.");
+      setFieldErrors(z.flattenError(parsed.error).fieldErrors);
+      return;
     }
-  }, [state, router, update]);
+
+    setIsPending(true);
+    try {
+      const res = await signIn("credentials", {
+        email: parsed.data.email,
+        password: parsed.data.password,
+        redirect: false,
+      });
+
+      if (!res || res.error) {
+        setErrorMessage("Invalid email or password.");
+        setIsPending(false);
+        return;
+      }
+
+      await update();
+      router.push(callbackUrl);
+      router.refresh();
+    } catch {
+      setErrorMessage("Unable to sign in right now. Please try again.");
+      setIsPending(false);
+    }
+  };
 
   return (
     <div className="w-full max-w-md rounded-3xl border border-border-warm bg-white p-8 shadow-sm space-y-6">
@@ -31,9 +64,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
         </p>
       </div>
 
-      <form action={formAction} className="space-y-4">
-        <input type="hidden" name="callbackUrl" value={callbackUrl} />
-
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <div>
           <label
             htmlFor="login-email"
@@ -48,13 +79,13 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            aria-describedby={state?.fieldErrors?.email ? "login-email-error" : undefined}
+            aria-describedby={fieldErrors.email ? "login-email-error" : undefined}
             placeholder="you@example.com"
             className="mt-1.5 w-full rounded-xl border border-border-warm px-3.5 py-2.5 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-ring/40"
           />
-          {state?.fieldErrors?.email && (
+          {fieldErrors.email && (
             <p id="login-email-error" role="alert" className="mt-1 text-xs text-rose-600">
-              {state.fieldErrors.email[0]}
+              {fieldErrors.email[0]}
             </p>
           )}
         </div>
@@ -71,29 +102,31 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
             name="password"
             type="password"
             required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
             aria-describedby={
-              state?.fieldErrors?.password ? "login-password-error" : undefined
+              fieldErrors.password ? "login-password-error" : undefined
             }
             placeholder="••••••••"
             className="mt-1.5 w-full rounded-xl border border-border-warm px-3.5 py-2.5 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-ring/40"
           />
-          {state?.fieldErrors?.password && (
+          {fieldErrors.password && (
             <p
               id="login-password-error"
               role="alert"
               className="mt-1 text-xs text-rose-600"
             >
-              {state.fieldErrors.password[0]}
+              {fieldErrors.password[0]}
             </p>
           )}
         </div>
 
-        {state?.message && !state.success && (
+        {errorMessage && (
           <div
             role="alert"
             className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"
           >
-            {state.message}
+            {errorMessage}
           </div>
         )}
 
@@ -115,7 +148,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
       <form action={() => googleSignInAction(callbackUrl)}>
         <button
           type="submit"
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-border-warm bg-white py-2.5 text-sm font-semibold text-slate-700 hover:bg-surface-muted/60"
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-border-warm bg-white py-2.5 text-sm font-semibold text-slate-700 hover:bg-surface-muted"
         >
           Continue with Google
         </button>

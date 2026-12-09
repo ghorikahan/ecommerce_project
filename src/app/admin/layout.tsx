@@ -1,7 +1,7 @@
-﻿import Link from "next/link";
-import { ShieldAlert } from "lucide-react";
-import { requireAdmin } from "@/lib/auth-helpers";
+import Link from "next/link";
+import { getCurrentUser, requireAdmin } from "@/lib/auth-helpers";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
+import { AccessDeniedCard } from "@/components/admin/AccessDeniedCard";
 
 export const dynamic = "force-dynamic";
 
@@ -13,23 +13,12 @@ export default async function AdminLayout({
   const admin = await requireAdmin("/admin");
 
   if (!admin) {
+    const current = await getCurrentUser();
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0B1120] p-6">
-        <div className="max-w-md rounded-3xl border border-slate-800 bg-slate-900 p-8 text-center text-white shadow-xl space-y-4">
-          <ShieldAlert className="mx-auto h-12 w-12 text-rose-500" />
-          <h1 className="text-2xl font-extrabold">Access Denied</h1>
-          <p className="text-sm text-slate-300">
-            This area is restricted to store administrators. Your account does not
-            have admin permissions.
-          </p>
-          <Link
-            href="/"
-            className="inline-block rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-blue-500"
-          >
-            Return to Storefront
-          </Link>
-        </div>
-      </div>
+      <AccessDeniedCard
+        email={current?.email}
+        role={current?.role ?? "USER"}
+      />
     );
   }
 

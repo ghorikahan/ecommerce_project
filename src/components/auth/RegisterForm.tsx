@@ -1,9 +1,9 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
-import { useActionState, useEffect, useState } from "react";
+import { signIn, useSession } from "next-auth/react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { googleSignInAction, registerAction } from "@/actions/auth.actions";
 
 export function RegisterForm({ callbackUrl }: { callbackUrl: string }) {
@@ -12,16 +12,23 @@ export function RegisterForm({ callbackUrl }: { callbackUrl: string }) {
   const [state, formAction, isPending] = useActionState(registerAction, undefined);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const passwordRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (state?.success && state.data?.redirectTo) {
       const target = state.data.redirectTo;
-      void update().then(() => {
+      const pwd = passwordRef.current?.value ?? "";
+      void signIn("credentials", {
+        email,
+        password: pwd,
+        redirect: false,
+      }).then(async () => {
+        await update();
         router.push(target);
         router.refresh();
       });
     }
-  }, [state, router, update]);
+  }, [state, email, router, update]);
 
   return (
     <div className="w-full max-w-md rounded-3xl border border-border-warm bg-white p-8 shadow-sm space-y-6">
@@ -93,6 +100,7 @@ export function RegisterForm({ callbackUrl }: { callbackUrl: string }) {
             Password
           </label>
           <input
+            ref={passwordRef}
             id="reg-password"
             name="password"
             type="password"

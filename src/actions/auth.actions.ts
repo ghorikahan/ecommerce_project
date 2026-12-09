@@ -82,12 +82,6 @@ export async function registerAction(
       password: parsed.data.password,
     });
 
-    await signIn("credentials", {
-      email: parsed.data.email,
-      password: parsed.data.password,
-      redirect: false,
-    });
-
     return {
       success: true,
       message: "Account created successfully.",
